@@ -148,6 +148,19 @@ const WORD_PACKS = {
       ["Pêche", "Chasse"],
       ["Yoga", "Méditation"]
     ]
+  },
+  soiree: {
+    label: "Soirée",
+    pairs: [
+      ["Lunette", "Télescope"],
+      ["Permis", "Sans permis"],
+      ["Mère Noël", "Père Noël"],
+      ["Raie du cul", "Cul de raie"],
+      ["Civil", "Undercover"],
+      ["Canard", "Canne"],
+      ["3", "4"],
+      ["Soirée", "Fête"]
+    ]
   }
 };
 
