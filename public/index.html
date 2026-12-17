@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Undercover</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo" id="btn-home-logo">UNDERCOVER</div>
+      <button id="btn-back-home" class="btn-ghost hidden">Accueil</button>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- HOME SCREEN -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <h1>Qui est l'imposteur ?</h1>
+        <p class="subtitle">Joue en ligne avec un code de salle ou sur un seul téléphone.</p>
+      </div>
+
+      <div class="mode-cards">
+        <button id="btn-mode-online" class="card-btn primary-card">
+          <span class="card-title">En ligne (avec code)</span>
+          <span class="card-desc">Chacun joue sur son téléphone en rejoignant la même salle.</span>
+        </button>
+
+        <button id="btn-mode-local" class="card-btn secondary-card">
+          <span class="card-title">Un seul téléphone</span>
+          <span class="card-desc">Passez-vous le téléphone à tour de rôle (Pass & Play).</span>
+        </button>
+      </div>
+
+      <div class="rules-box">
+        <h3>Règles rapides</h3>
+        <ul>
+          <li><strong>Civils</strong> : ont tous le même mot.</li>
+          <li><strong>Undercover</strong> : a un mot proche mais différent.</li>
+          <li><strong>Mr. White</strong> : n'a aucun mot et doit deviner celui des Civils.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ONLINE: JOIN / CREATE -->
+    <section id="screen-online-auth" class="screen">
+      <h2>Mode En Ligne</h2>
+
+      <div class="panel">
+        <label for="online-name">Ton pseudo</label>
+        <input type="text" id="online-name" placeholder="Ex: Alex" maxlength="20" />
+      </div>
+
+      <div class="panel">
+        <h3>Créer une salle</h3>
+        <button id="btn-create-room" class="btn-primary full-width">Créer une nouvelle partie</button>
+      </div>
+
+      <div class="divider">ou</div>
+
+      <div class="panel">
+        <h3>Rejoindre une salle</h3>
+        <input type="text" id="online-code" placeholder="Code à 4 lettres (ex: ABCD)" maxlength="4" class="code-input" />
+        <button id="btn-join-room" class="btn-secondary full-width">Rejoindre</button>
+      </div>
+    </section>
+
+    <!-- ONLINE: LOBBY -->
+    <section id="screen-online-lobby" class="screen">
+      <div class="room-banner">
+        <div>
+          <span class="label">Code de la salle</span>
+          <div id="lobby-code" class="room-code">----</div>
+        </div>
+        <button id="btn-copy-link" class="btn-small">Copier le lien</button>
+      </div>
+
+      <div class="panel">
+        <h3>Joueurs (<span id="lobby-player-count">0</span>)</h3>
+        <ul id="lobby-players" class="player-list"></ul>
+      </div>
+
+      <div id="lobby-settings" class="panel hidden">
+        <h3>Paramètres</h3>
+        <div class="setting-row">
+          <span>Undercover</span>
+          <div class="stepper">
+            <button class="btn-step" data-target="online-uc" data-delta="-1">-</button>
+            <span id="online-uc-val">1</span>
+            <button class="btn-step" data-target="online-uc" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Mr. White</span>
+          <div class="stepper">
+            <button class="btn-step" data-target="online-mw" data-delta="-1">-</button>
+            <span id="online-mw-val">0</span>
+            <button class="btn-step" data-target="online-mw" data-delta="1">+</button>
+          </div>
+        </div>
+
+        <div class="themes-section">
+          <span class="label">Thèmes</span>
+          <div id="online-themes" class="chips"></div>
+        </div>
+
+        <div class="custom-words-section">
+          <span class="label">Ajouter une paire de mots perso (sauvegardés automatiquement)</span>
+          <div class="inline-inputs">
+            <input type="text" id="online-custom-w1" placeholder="Mot 1" />
+            <input type="text" id="online-custom-w2" placeholder="Mot 2" />
+            <button id="btn-online-add-pair" class="btn-small">+</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="online-custom-only" />
+            <span>Jouer uniquement avec mes mots perso</span>
+          </label>
+          <ul id="online-custom-list" class="custom-list"></ul>
+        </div>
+      </div>
+
+      <div id="lobby-host-actions" class="hidden">
+        <button id="btn-online-start" class="btn-primary full-width">Lancer la partie</button>
+      </div>
+      <p id="lobby-wait-msg" class="wait-msg">En attente que l'hôte lance la partie...</p>
+    </section>
+
+    <!-- ONLINE: GAME -->
+    <section id="screen-online-game" class="screen">
+      <div class="game-top">
+        <span class="badge">Manche <span id="online-round">1</span></span>
+        <span id="online-phase-badge" class="badge accent">Discussion</span>
+      </div>
+
+      <div id="online-last-elim" class="alert-box hidden"></div>
+
+      <!-- Secret Word Card -->
+      <div class="word-card" id="online-word-card">
+        <span class="label">Ton mot secret (appuie pour cacher/voir)</span>
+        <div id="online-my-word" class="secret-word">...</div>
+        <div id="online-my-role-hint" class="role-hint"></div>
+      </div>
+
+      <!-- Speaking Order -->
+      <div id="online-discussion-panel" class="panel">
+        <h3>Ordre de parole</h3>
+        <ol id="online-speaking-order" class="order-list"></ol>
+        <button id="btn-online-start-vote" class="btn-primary full-width hidden">Passer au vote</button>
+      </div>
+
+      <!-- Voting -->
+      <div id="online-voting-panel" class="panel hidden">
+        <h3>Votez pour éliminer un joueur</h3>
+        <p class="subtitle" id="online-vote-progress">0 / 0 ont voté</p>
+        <div id="online-vote-buttons" class="vote-grid"></div>
+      </div>
+
+      <!-- Mr. White Guess -->
+      <div id="online-mrwhite-panel" class="panel hidden">
+        <h3>Mr. White a été éliminé !</h3>
+        <p id="online-mrwhite-wait" class="subtitle">Mr. White tente de deviner le mot des Civils...</p>
+        <div id="online-mrwhite-form" class="hidden">
+          <input type="text" id="online-mrwhite-input" placeholder="Quel est le mot des Civils ?" />
+          <button id="btn-online-mrwhite-submit" class="btn-primary full-width">Valider</button>
+        </div>
+      </div>
+
+      <!-- Game Over -->
+      <div id="online-gameover-panel" class="panel hidden">
+        <h2 id="online-winner-title"></h2>
+        <p id="online-winner-reason" class="subtitle"></p>
+        <div class="words-reveal">
+          <div>Civils : <strong id="online-reveal-civil"></strong></div>
+          <div>Undercover : <strong id="online-reveal-uc"></strong></div>
+        </div>
+        <ul id="online-final-players" class="player-list"></ul>
+        <button id="btn-online-replay" class="btn-primary full-width hidden">Rejouer</button>
+      </div>
+    </section>
+
+    <!-- LOCAL (PASS & PLAY): SETUP -->
+    <section id="screen-local-setup" class="screen">
+      <h2>Mode Un Seul Téléphone</h2>
+
+      <div class="panel">
+        <h3>Joueurs (<span id="local-player-count">0</span>)</h3>
+        <div class="inline-inputs">
+          <input type="text" id="local-player-input" placeholder="Nom du joueur" maxlength="20" />
+          <button id="btn-local-add-player" class="btn-small">Ajouter</button>
+        </div>
+        <ul id="local-players-list" class="player-list"></ul>
+      </div>
+
+      <div class="panel">
+        <h3>Paramètres</h3>
+        <div class="setting-row">
+          <span>Undercover</span>
+          <div class="stepper">
+            <button class="btn-step" data-target="local-uc" data-delta="-1">-</button>
+            <span id="local-uc-val">1</span>
+            <button class="btn-step" data-target="local-uc" data-delta="1">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span>Mr. White</span>
+          <div class="stepper">
+            <button class="btn-step" data-target="local-mw" data-delta="-1">-</button>
+            <span id="local-mw-val">0</span>
+            <button class="btn-step" data-target="local-mw" data-delta="1">+</button>
+          </div>
+        </div>
+
+        <div class="themes-section">
+          <span class="label">Thèmes</span>
+          <div id="local-themes" class="chips"></div>
+        </div>
+
+        <div class="custom-words-section">
+          <span class="label">Ajouter une paire de mots perso (sauvegardés automatiquement)</span>
+          <div class="inline-inputs">
+            <input type="text" id="local-custom-w1" placeholder="Mot 1" />
+            <input type="text" id="local-custom-w2" placeholder="Mot 2" />
+            <button id="btn-local-add-pair" class="btn-small">+</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="local-custom-only" />
+            <span>Jouer uniquement avec mes mots perso</span>
+          </label>
+          <ul id="local-custom-list" class="custom-list"></ul>
+        </div>
+      </div>
+
+      <button id="btn-local-start" class="btn-primary full-width">Commencer</button>
+    </section>
+
+    <!-- LOCAL: PASS & REVEAL -->
+    <section id="screen-local-reveal" class="screen">
+      <div class="center-box">
+        <span class="badge">Distribution des mots</span>
+        <h2 id="local-reveal-name">Joueur</h2>
+        <p id="local-reveal-instruction" class="subtitle">Passe le téléphone à ce joueur.</p>
+
+        <div id="local-reveal-word-box" class="word-card hidden">
+          <div id="local-reveal-word" class="secret-word">...</div>
+          <div id="local-reveal-hint" class="role-hint"></div>
+        </div>
+
+        <button id="btn-local-show-word" class="btn-primary full-width">Voir mon mot</button>
+        <button id="btn-local-next-player" class="btn-secondary full-width hidden">Cacher et passer au suivant</button>
+      </div>
+    </section>
+
+    <!-- LOCAL: DISCUSSION & VOTE -->
+    <section id="screen-local-game" class="screen">
+      <div class="game-top">
+        <span class="badge">Manche <span id="local-round">1</span></span>
+        <span class="badge accent">Discussion & Vote</span>
+      </div>
+
+      <div id="local-last-elim" class="alert-box hidden"></div>
+
+      <div class="panel">
+        <h3>Ordre de parole</h3>
+        <ol id="local-speaking-order" class="order-list"></ol>
+      </div>
+
+      <div class="panel">
+        <h3>Qui voulez-vous éliminer ?</h3>
+        <div id="local-vote-buttons" class="vote-grid"></div>
+      </div>
+    </section>
+
+    <!-- LOCAL: MR WHITE GUESS -->
+    <section id="screen-local-mrwhite" class="screen">
+      <div class="center-box">
+        <h2>Mr. White a été éliminé !</h2>
+        <p class="subtitle">Mr. White, quel est le mot des Civils ?</p>
+        <input type="text" id="local-mrwhite-input" placeholder="Tape ta réponse..." />
+        <button id="btn-local-mrwhite-submit" class="btn-primary full-width">Valider</button>
+      </div>
+    </section>
+
+    <!-- LOCAL: GAME OVER -->
+    <section id="screen-local-gameover" class="screen">
+      <div class="panel">
+        <h2 id="local-winner-title"></h2>
+        <p id="local-winner-reason" class="subtitle"></p>
+        <div class="words-reveal">
+          <div>Civils : <strong id="local-reveal-civil"></strong></div>
+          <div>Undercover : <strong id="local-reveal-uc"></strong></div>
+        </div>
+        <ul id="local-final-players" class="player-list"></ul>
+        <button id="btn-local-replay" class="btn-primary full-width">Rejouer avec les mêmes joueurs</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
